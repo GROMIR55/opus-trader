@@ -1,0 +1,15 @@
+#!/bin/bash
+# Лаборатория Opus: запуск бэктестов в изоляции (пользователь opuslab: нет доступа к ключам и домашней папке, нет секретов в окружении).
+#   ./lab run NAME.py   — выполнить /srv/opus-lab/scripts/NAME.py (лимит 10 мин), вывод — последние 150 строк
+#   ./lab ls            — список скриптов и результатов
+#   ./lab doc           — документация библиотеки bt
+PY=${LAB_PYTHON:-$(command -v python3)}   # интерпретатор, доступный пользователю opuslab (с pandas/pyarrow)
+case "$1" in
+  run)
+    [[ "$2" =~ ^[A-Za-z0-9_-]+\.py$ ]] || { echo "имя скрипта: буквы/цифры/_/-, .py"; exit 1; }
+    [ -f "/srv/opus-lab/scripts/$2" ] || { echo "нет /srv/opus-lab/scripts/$2 — сначала создай его (Write)"; exit 1; }
+    cd /srv/opus-lab && sudo -n -u opuslab timeout 600 nice -n 10 $PY -I -B "/srv/opus-lab/scripts/$2" 2>&1 | tail -n 150 ;;
+  ls) ls -la /srv/opus-lab/scripts /srv/opus-lab/results; ls /srv/opus-lab/data | head -80 ;;
+  doc) sed -n '1,/^"""$/p' /srv/opus-lab/lib/bt.py | head -60 ;;
+  *) echo "использование: ./lab run NAME.py | ./lab ls | ./lab doc" ;;
+esac

@@ -1,0 +1,7 @@
+fastapi
+uvicorn
+httpx
+# для лаборатории (lab/bt.py, lab_tools/download.py):
+pandas
+numpy
+pyarrow
